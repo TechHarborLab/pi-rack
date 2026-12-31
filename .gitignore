@@ -1,0 +1,9 @@
+# Your own lab: never commit these
+/config.yml
+/secrets.yml
+*.local.md
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ansible/

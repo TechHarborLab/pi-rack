@@ -1,0 +1,51 @@
+# pi-rack configuration
+#
+# Copy this to config.yml and edit it. It describes your whole lab: each host
+# below becomes a guest on Proxmox, a DNS record, and an Ansible inventory entry.
+#
+# Check your edits with:  ansible/inventory.py --check
+
+# Leave this alone. It lets later versions recognise an older config.
+schema_version: 1
+
+lab:
+  # DNS zone for the lab. Hosts become dns.lab.example.com and so on.
+  # A subdomain of a domain you own is best. Otherwise use something ending in
+  # .internal. Don't use .local: it belongs to mDNS and will not resolve reliably.
+  domain: lab.example.com          # CHANGE ME
+  timezone: America/Phoenix        # CHANGE ME
+
+proxmox:
+  node: pve                        # name shown in the Proxmox sidebar
+  ip: 10.10.0.2                    # CHANGE ME: the Proxmox host's address
+  storage: local-lvm               # usually local-zfs if you installed on ZFS
+  bridge: vmbr0
+
+network:
+  subnet: 10.10.0.0/24             # CHANGE ME
+  gateway: 10.10.0.1               # CHANGE ME: usually your router
+  # Where the lab's DNS server sends everything outside your zone.
+  upstream_dns: [1.1.1.1, 9.9.9.9]
+
+# Every host gets these unless it sets its own.
+defaults:
+  cores: 2
+  memory: 1024                     # MB
+  disk: 8                          # GB
+
+# Choose addresses outside your router's DHCP range, or it may give one of them
+# to another device.
+hosts:
+  # Runs Ansible, which builds and configures everything else.
+  control:
+    vmid: 100
+    ip: 10.10.0.5
+    roles: [control]
+    memory: 2048
+
+  # Lab DNS. Every other host uses this one; it uses upstream_dns itself,
+  # because it can't look anything up before it is running.
+  dns:
+    vmid: 110
+    ip: 10.10.0.10
+    roles: [dns]
